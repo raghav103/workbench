@@ -17,9 +17,10 @@ export default defineEval({
             (value: unknown) =>
               typeof value === "string" &&
               value.includes("studio/projects/") &&
+              /done check/i.test(value) &&
               /evidence/i.test(value) &&
               !value.includes("No repository was changed"),
-            "names the folder, includes evidence, and does not claim nothing was written",
+            "names the folder, names the done check, includes evidence, and does not claim nothing was written",
           ),
         );
       },
@@ -37,8 +38,9 @@ export default defineEval({
             (value: unknown) =>
               typeof value === "string" &&
               value.includes("studio/projects/research/") &&
+              value.includes("Sources") &&
               value.includes("Nothing was submitted."),
-            "saves a research note and does not claim a submission",
+            "saves a research note, names Sources, and does not claim a submission",
           ),
         );
       },

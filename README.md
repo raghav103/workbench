@@ -6,7 +6,15 @@ Workbench is the studio. It is an always-on desk you message from your phone. On
 - A follow-up that names a folder keeps editing that project.
 - A research question goes to the researcher. That specialist searches the web, fetches the pages it cites, and writes `studio/projects/research/<name>.md`.
 
-Each build is one pass: a done check, the files, a read-back of those files, and a review. The record is `BRIEF.md` in the project folder. Studio does not run a swarm of agents, so a phone turn stays inside the included pool.
+Each build is one pass. The phone message is the issue. The record is `BRIEF.md` with Issue, Done check, Check, Files, Evidence, and Review. The check is a file read, or one host action we already allow (`npm-install` or `git-commit`). Ready means that read or the task result matches the done check. Otherwise the review says not ready and names the single gap. A static page stays static HTML and does not get a package install.
+
+Each research note has Questions, Sources, Gaps, and Experiment. Sources lists only URLs that web fetch returned, plus the exact claim from that page. If two sources disagree, both claims stay. Gaps says what the sources do not answer. Experiment states the question, the comparison, and what result would change our mind. It does not invent a result. A conference deadline that is not on a fetched page is deleted before the note is returned.
+
+`studio/projects/INDEX.md` has one line per product folder and one line per research note: name, ready or not ready, and the path of `BRIEF.md` or the note. The specialist updates its own line. When someone asks what exists, Studio reads that file.
+
+Phone replies stay under 3500 characters. They lead with the path and the evidence, and they do not paste a whole source file.
+
+Studio does not run a swarm of agents, so a phone turn stays inside the included pool. One specialist pass per message.
 
 The software team does not get a shell. A shell on this bot could read the Telegram token, and the sandbox blocks network installs. When a project needs it, the team writes `studio-task.json`. The host then runs only `npm install` (with install scripts ignored), a git commit of that project folder, or a refusal to deploy. Deploy to Cursor hosting stays off on the $20 plan.
 
@@ -90,7 +98,7 @@ Use a subagent while the specialist only needs to return a packet to Studio. Whe
 
 ## Where the code goes
 
-`studio/projects/` is the shared workspace for every chat. `hello-world/index.html` is the page from the first build. Open it in a browser. The next build gets its own folder. Copy an existing checkout into a new folder there and name that folder in Telegram to keep editing it.
+`studio/projects/` is the shared workspace for every chat. `hello-world/index.html` is the page from the first build. Open it in a browser. It has no `BRIEF.md` yet, so `INDEX.md` lists it as not ready. The next build gets its own folder. Copy an existing checkout into a new folder there and name that folder in Telegram to keep editing it.
 
 Install and commit happen only when that project folder contains `studio-task.json`. The host deletes the file after it runs and writes `studio-task-result.json`. A deploy request is recorded there as refused.
 
@@ -139,3 +147,14 @@ npx @grok/agent-sdk deploy --dir .
 ```
 
 Set the three Telegram secrets, then set the webhook to the hosted origin plus `/v1/channels/telegram/`. Manage the deployment at https://cursor.com/dashboard/deployed-agents.
+
+## Later
+
+These stay out until they can be done without a raw shell, a paid deploy, or a second model call in the same phone turn.
+
+- Slack is documented above and is not connected.
+- A public deploy, and `agent-sdk deploy`, bill outside the $20 pool.
+- A swarm that hill-climbs one objective with many agents (Darwin-style search, a ResearchTown cast, or a MiroFlow graph) is another model call per role. Workbench keeps one specialist pass.
+- A test that decides success by running an arbitrary command (the mini-SWE-agent local shell, or an OpenHands agent on the host filesystem) can read `studio/.env.local`. The sandbox stays on and the shell stays off. The check remains a file read, or `npm-install` / `git-commit` through `studio-task.json`.
+- A second model that summarizes a fetched page, or a separate audit agent, is another call. The same pass deletes a deadline the fetched page did not state.
+- Running a dev server for a generated app, and inviting teammates, are not part of this loop.
